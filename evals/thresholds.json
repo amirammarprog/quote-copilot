@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "field_accuracy": {"min": 0.95},
+    "mean_price_error": {"max": 0.01},
+    "tool_call_accuracy": {"min": 1.0}
+  },
+  "openai": {
+    "field_accuracy": {"min": 0.9},
+    "mean_price_error": {"max": 0.02},
+    "tool_call_accuracy": {"min": 0.9},
+    "cost_per_request_usd": {"max": 0.01},
+    "latency_p95_s": {"max": 15}
+  }
+}

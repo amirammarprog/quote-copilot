@@ -1,0 +1,59 @@
+# Local demo stack: docker compose up --build  ->  http://localhost:8501
+# Credentials below are for local development only.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: quote
+      POSTGRES_PASSWORD: quote
+      POSTGRES_DB: quote
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quote -d quote"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  seed:
+    build: .
+    command: python -m quote_mcp.seed --reset
+    environment:
+      DATABASE_URL: postgresql+psycopg://quote:quote@db:5432/quote
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mcp:
+    build: .
+    command: python -m quote_mcp.server
+    environment:
+      DATABASE_URL: postgresql+psycopg://quote:quote@db:5432/quote
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+      MCP_ALLOWED_HOSTS: "mcp:*,localhost:*,127.0.0.1:*"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  web:
+    build: .
+    command: streamlit run web/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+    environment:
+      MCP_URL: http://mcp:8000/mcp
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5-mini}
+      PINECONE_API_KEY: ${PINECONE_API_KEY:-}
+      PINECONE_INDEX: ${PINECONE_INDEX:-quote-copilot}
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      - mcp
+
+volumes:
+  pgdata:

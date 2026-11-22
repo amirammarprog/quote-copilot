@@ -1,0 +1,4 @@
+# Not a package: just pytest settings for the eval harness tests.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

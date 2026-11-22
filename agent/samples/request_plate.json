@@ -1,0 +1,7 @@
+{
+  "customer_email": "purchasing@atlas-conveyors.example",
+  "customer_name": "Atlas Conveyors",
+  "subject": "Request for quote - wear strips",
+  "body": "Hello,\n\nCould you quote 4 pcs of HDPE plate, 500 x 300 x 10 mm, standard tolerance?\nThey are wear strips for a conveyor.\n\nThanks,\nPurchasing",
+  "attachments": []
+}
