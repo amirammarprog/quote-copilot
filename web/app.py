@@ -136,7 +136,7 @@ state = res["state"]
 with left:
     st.subheader("Extracted fields")
     spec = state.get("spec") or {}
-    st.markdown(md_table(["Field", "Value"], [[k, v] for k, v in spec.items() if v is not None]))
+    st.markdown(md_table(["Field", "Value"], [[k, v] for k, v in spec.items() if v not in (None, False)]))
     if state.get("tool_calls"):
         st.subheader("Tool calls (MCP)")
         st.markdown(

@@ -7,8 +7,7 @@ services:
       POSTGRES_USER: quote
       POSTGRES_PASSWORD: quote
       POSTGRES_DB: quote
-    ports:
-      - "127.0.0.1:5432:5432"
+    # Not published to the host: only the seed job and MCP server talk to it.
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
