@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gold set case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "split", "category", "language", "request", "expected", "expected_lines", "expected_tools"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^(dev|test)-\\d{2}-[a-z0-9-]+$"},
+    "split": {"enum": ["dev", "test"]},
+    "category": {"enum": ["straightforward", "multi_item", "incomplete", "ambiguous"]},
+    "language": {"enum": ["en", "fr"]},
+    "note": {"type": "string"},
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["customer_email", "body"],
+      "properties": {
+        "customer_email": {"type": "string", "pattern": "@[a-z0-9.-]+\\.example$"},
+        "customer_name": {"type": ["string", "null"]},
+        "subject": {"type": "string"},
+        "body": {"type": "string", "minLength": 1}
+      }
+    },
+    "memory": {"$ref": "#/$defs/item"},
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items", "missing_fields", "needs_clarification", "refers_to_previous"],
+      "properties": {
+        "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+        "missing_fields": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+        "needs_clarification": {"type": "boolean"},
+        "refers_to_previous": {"type": "boolean"}
+      }
+    },
+    "expected_lines": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["total", "from_offcut"],
+        "properties": {"total": {"type": "number", "exclusiveMinimum": 0}, "from_offcut": {"type": "boolean"}}
+      }
+    },
+    "expected_tools": {"type": "array", "items": {"enum": ["get_material", "search_stock", "price_cut"]}}
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material", "shape", "thickness_mm", "width_mm", "length_mm", "diameter_mm",
+        "inner_diameter_mm", "quantity", "tolerance_mm", "unit", "operation"
+      ],
+      "properties": {
+        "material": {"enum": [null, "PE-HD", "PP-H", "POM-C", "PA6", "PMMA", "PTFE", "PEEK", "AL-5083", "SS-304", "S235"]},
+        "shape": {"enum": [null, "plate", "rod", "tube"]},
+        "thickness_mm": {"type": ["number", "null"]},
+        "width_mm": {"type": ["number", "null"]},
+        "length_mm": {"type": ["number", "null"]},
+        "diameter_mm": {"type": ["number", "null"]},
+        "inner_diameter_mm": {"type": ["number", "null"]},
+        "quantity": {"type": ["integer", "null"], "minimum": 1},
+        "tolerance_mm": {"type": ["number", "null"]},
+        "unit": {"enum": [null, "mm", "cm", "m", "in", "mixed"]},
+        "operation": {"enum": ["cut", "machine"]}
+      }
+    }
+  }
+}

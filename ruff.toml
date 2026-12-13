@@ -6,4 +6,4 @@ select = ["E", "F", "I", "B", "UP"]
 ignore = ["E501"]
 
 [lint.isort]
-known-first-party = ["quote_mcp", "quote_agent", "metrics", "run_evals"]
+known-first-party = ["quote_mcp", "quote_agent", "evals"]

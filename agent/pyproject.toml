@@ -6,13 +6,15 @@ requires-python = ">=3.12"
 dependencies = [
     "langgraph>=1.0",
     "mcp>=2.3",
-    "openai>=2.0",
-    "pinecone>=5",
+    "jsonschema>=4.20",
+    "openai>=2.0",  # OpenAI-compatible client, used for Groq and Ollama too
     "pydantic>=2.7",
+    "sqlalchemy>=2.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23"]  # also install ./mcp-server for the tests
+embeddings = ["fastembed>=0.5"]  # local all-MiniLM-L6-v2; without it a hashing embedder is used
 
 [project.scripts]
 quote-agent = "quote_agent.cli:main"

@@ -45,14 +45,21 @@ services:
     command: streamlit run web/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
     environment:
       MCP_URL: http://mcp:8000/mcp
+      # Knowledge vectors live in the same Postgres; embeddings run locally (MiniLM).
+      KNOWLEDGE_DATABASE_URL: postgresql+psycopg://quote:quote@db:5432/quote
+      # LLM extraction is optional. Without a provider the rule-based extractor is used.
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5-mini}
-      PINECONE_API_KEY: ${PINECONE_API_KEY:-}
-      PINECONE_INDEX: ${PINECONE_INDEX:-quote-copilot}
     ports:
       - "127.0.0.1:8501:8501"
     depends_on:
-      - mcp
+      mcp:
+        condition: service_started
+      seed:
+        condition: service_completed_successfully
 
 volumes:
   pgdata:

@@ -19,6 +19,7 @@ from quote_agent import runner
 from quote_agent.extract import extractor_from_env
 from quote_agent.graph import build_graph
 from quote_agent.mcp_tools import connect
+from quote_agent.resolver import resolver_for
 from quote_agent.retrieval import retriever_from_env
 from quote_agent.schemas import QuoteRequest, ReviewDecision
 
@@ -59,7 +60,12 @@ async def _call(fn, *args):
     s = shared()
     async with connect() as tools:
         graph = build_graph(
-            tools, s["extractor"], s["retriever"], checkpointer=s["checkpointer"], store=s["store"]
+            tools,
+            s["extractor"],
+            s["retriever"],
+            checkpointer=s["checkpointer"],
+            store=s["store"],
+            resolver=resolver_for(s["extractor"], tools),
         )
         return await fn(graph, *args)
 
@@ -135,8 +141,16 @@ if not res:
 state = res["state"]
 with left:
     st.subheader("Extracted fields")
-    spec = state.get("spec") or {}
-    st.markdown(md_table(["Field", "Value"], [[k, v] for k, v in spec.items() if v not in (None, False)]))
+    items = state.get("items") or []
+    for n, item in enumerate(items, 1):
+        if len(items) > 1:
+            st.markdown(f"**Line {n}**")
+        st.markdown(md_table(["Field", "Value"], [[k, v] for k, v in item.items() if v not in (None, False)]))
+    for issue in state.get("issues") or []:
+        st.warning(issue)
+    for warning in state.get("warnings") or []:
+        st.caption(f"⚠ {warning}")
+    spec = items[0] if items else {}
     if state.get("tool_calls"):
         st.subheader("Tool calls (MCP)")
         st.markdown(
@@ -148,7 +162,7 @@ with left:
     if state.get("context_docs"):
         with st.expander("Retrieved context"):
             for d in state["context_docs"]:
-                st.markdown(f"- **{esc(d.get('kind'))}** {esc(d.get('text'))}")
+                st.markdown(f"- **{esc(d.get('kind'))}** {esc(d.get('text'))} ({esc(d.get('source'))})")
 
 with right:
     st.subheader("Quote preview")
@@ -156,8 +170,8 @@ with right:
     draft = state.get("draft") or {}
     st.markdown(f"**{esc(draft.get('subject', ''))}**")
     st.text(draft.get("body", ""))
-    if state.get("price"):
-        st.json(state["price"], expanded=False)
+    if state.get("prices"):
+        st.json(state["prices"], expanded=False)
 
     if res["review"] is not None:
         c1, c2 = st.columns(2)
@@ -180,7 +194,7 @@ with right:
             }
             st.rerun()
         with st.form("edit"):
-            st.markdown("**Edit and re-price**")
+            st.markdown("**Edit line 1 and re-price**" if len(items) > 1 else "**Edit and re-price**")
             edits = {}
             for field in EDITABLE:
                 if spec.get(field) is not None or field == "tolerance_mm":

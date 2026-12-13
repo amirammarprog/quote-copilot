@@ -18,6 +18,7 @@ from . import runner
 from .extract import extractor_from_env
 from .graph import build_graph
 from .mcp_tools import connect
+from .resolver import resolver_for
 from .retrieval import retriever_from_env
 from .schemas import QuoteRequest, ReviewDecision
 
@@ -26,10 +27,19 @@ async def main_async(path: Path, approve: bool) -> None:
     request = QuoteRequest(**json.loads(path.read_text(encoding="utf-8")))
     extractor, retriever = extractor_from_env(), retriever_from_env()
     async with connect() as tools:
-        graph = build_graph(tools, extractor, retriever, checkpointer=InMemorySaver(), store=InMemoryStore())
+        graph = build_graph(
+            tools,
+            extractor,
+            retriever,
+            checkpointer=InMemorySaver(),
+            store=InMemoryStore(),
+            resolver=resolver_for(extractor, tools),
+        )
         result = await runner.start(graph, request)
         print(f"extractor={extractor.name} retriever={retriever.name}")
-        print("Extracted spec:", json.dumps(result.state.get("spec"), indent=2))
+        print("Extracted items:", json.dumps(result.state.get("items"), indent=2))
+        for warning in result.state.get("warnings", []):
+            print("Warning:", warning)
         print("Tool calls:", [c["name"] for c in result.state.get("tool_calls", [])])
         print("\n--- draft ---\n" + result.state.get("draft", {}).get("body", ""))
         if result.review is None:

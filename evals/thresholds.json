@@ -1,14 +1,9 @@
 {
+  "_comment": "Regression guard for the deterministic rule baseline on all 40 cases. These are the measured values, not targets: CI fails if the baseline gets worse. Update them only together with a reviewed change to the rules.",
   "rules": {
-    "field_accuracy": {"min": 0.95},
-    "mean_price_error": {"max": 0.01},
-    "tool_call_accuracy": {"min": 1.0}
-  },
-  "openai": {
-    "field_accuracy": {"min": 0.9},
-    "mean_price_error": {"max": 0.02},
-    "tool_call_accuracy": {"min": 0.9},
-    "cost_per_request_usd": {"max": 0.01},
-    "latency_p95_s": {"max": 15}
+    "exact_field_accuracy": {"min": 0.787},
+    "complete_request_accuracy": {"min": 0.425},
+    "clarification_accuracy": {"min": 0.6},
+    "unsafe_quotes": {"max": 3}
   }
 }

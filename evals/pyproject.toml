@@ -1,4 +1,4 @@
 # Not a package: just pytest settings for the eval harness tests.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".."]  # run as the `evals` package from the repo root

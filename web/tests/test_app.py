@@ -21,7 +21,8 @@ def seeded_db(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", url)
     monkeypatch.setenv("EXTRACTOR", "rules")
     monkeypatch.delenv("MCP_URL", raising=False)
-    monkeypatch.delenv("PINECONE_API_KEY", raising=False)
+    monkeypatch.setenv("EMBEDDER", "hashing")
+    monkeypatch.setenv("KNOWLEDGE_DATABASE_URL", f"sqlite:///{(tmp_path / 'knowledge.db').as_posix()}")
     assert sys.executable and os.environ["DATABASE_URL"] == url
 
 
